@@ -1,0 +1,125 @@
+questions:
+  - id: q-ps-encoded
+    description: >-
+      Detect Windows PowerShell being launched with an encoded command
+      (-EncodedCommand or -enc) by a non-PowerShell parent such as cmd.exe,
+      Office applications (winword, excel, outlook), wscript, or mshta.
+    technique_hint: T1059.001
+
+  - id: q-ps-iex-download
+    description: >-
+      Detect PowerShell IEX (Invoke-Expression) used with DownloadString or
+      Invoke-WebRequest/Invoke-RestMethod to execute remote content.
+    technique_hint: T1059.001
+
+  - id: q-office-cmd-child
+    description: >-
+      Detect cmd.exe spawned as a child process by Microsoft Office
+      applications (Word, Excel, Outlook, PowerPoint).
+    technique_hint: T1059.003
+
+  - id: q-lsass-access
+    description: >-
+      Detect high-rights process access (GrantedAccess 0x1fffff or 0x1410)
+      to lsass.exe from any binary that is not MsMpEng.exe (Windows Defender).
+    technique_hint: T1003.001
+
+  - id: q-regsvr32-scrobj
+    description: >-
+      Detect Regsvr32 squiblydoo abuse: regsvr32.exe invoked with /i:http... URL
+      loading scrobj.dll to execute remote scriptlets.
+    technique_hint: T1218.010
+
+  - id: q-wmi-child
+    description: >-
+      Detect processes spawned by wmiprvse.exe (WMI provider host), particularly
+      shells like cmd.exe or powershell.exe, indicating WMI-based lateral movement.
+    technique_hint: T1047
+
+  - id: q-rdp-inbound-external
+    description: >-
+      Detect inbound RDP (TCP 3389) connections on Windows hosts from public
+      IP addresses outside the corporate 10.0.0.0/8 range.
+    technique_hint: T1021.001
+
+  - id: q-remote-thread-injection
+    description: >-
+      Detect CreateRemoteThread events (Sysmon EID 8) where an Office
+      application or a user-writable-path binary injects a thread into
+      sensitive targets like lsass.exe or explorer.exe.
+    technique_hint: T1055
+
+  - id: q-windows-failed-logon-burst
+    description: >-
+      Detect Windows 4625 failed-logon events originating from non-corporate
+      workstation names or external IP addresses, indicating brute-force attempts.
+    technique_hint: T1110
+
+  - id: q-windows-new-account
+    description: >-
+      Detect Windows 4720 events — a new local or domain user account has been
+      created — particularly for accounts not following the normal naming scheme.
+    technique_hint: T1136.001
+
+  - id: q-linux-revshell-bash
+    description: >-
+      Detect Linux bash or sh invoked with a /dev/tcp reverse shell, or bash
+      piped from curl/wget downloads (curl -fsSL ... | bash).
+    technique_hint: T1059.004
+
+  - id: q-linux-sudoers-tamper
+    description: >-
+      Detect modifications to /etc/sudoers or /etc/sudoers.d/* files outside
+      of visudo, including tee -a, echo >>, or direct writes adding NOPASSWD entries.
+    technique_hint: T1548.003
+
+  - id: q-linux-log-clear
+    description: >-
+      Detect attempts to clear or truncate Linux log files under /var/log,
+      e.g. `truncate -s 0 /var/log/...`, `rm -rf /var/log/*`, or `: > /var/log/auth.log`.
+    technique_hint: T1070.002
+
+  - id: q-aws-admin-policy-attach
+    description: >-
+      Detect AWS CloudTrail events where a principal attaches the
+      AdministratorAccess managed policy (AttachUserPolicy / AttachGroupPolicy /
+      AttachRolePolicy) or creates an inline policy granting Action=*.
+    technique_hint: T1098
+
+  - id: q-aws-s3-public-acl
+    description: >-
+      Detect AWS CloudTrail PutBucketAcl calls that grant READ or FULL_CONTROL
+      to the AllUsers / AuthenticatedUsers groups, exposing S3 data publicly.
+    technique_hint: T1530
+
+  - id: q-aws-ebs-share
+    description: >-
+      Detect AWS CloudTrail ModifySnapshotAttribute or ModifyImageAttribute
+      events that share EBS snapshots or AMIs with external AWS accounts or
+      the `all` group.
+    technique_hint: T1578
+
+  - id: q-windows-logontype-anomalous
+    description: >-
+      Detect Windows 4624 events showing interactive (LogonType 10) or explicit
+      credential (LogonType 9) logons for service accounts or privileged users
+      from workstations outside the corporate subnet.
+    technique_hint: T1078
+
+  - id: q-certutil-download
+    description: >-
+      Detect certutil.exe being used with -urlcache and -split flags to
+      download a binary from an HTTP URL (living-off-the-land file transfer).
+    technique_hint: T1105
+
+  - id: q-bitsadmin-transfer
+    description: >-
+      Detect bitsadmin.exe /transfer to an HTTP or HTTPS URL, downloading
+      content to a user-writable path (C:\\Users\\Public, %TEMP%, etc.).
+    technique_hint: T1105
+
+  - id: q-powershell-bitstransfer
+    description: >-
+      Detect PowerShell Start-BitsTransfer cmdlet downloading content from
+      an external HTTP URL (BITS abuse without bitsadmin.exe).
+    technique_hint: T1197

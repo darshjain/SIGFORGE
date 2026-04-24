@@ -1,0 +1,46 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: sigforge-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        export OLLAMA_HOST=http://ollama:11434
+        ollama pull "${SIGFORGE_OLLAMA_MODEL:-gemma3:1b}"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: "no"
+
+  api:
+    build: .
+    container_name: sigforge-api
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+    environment:
+      SIGFORGE_OLLAMA_HOST: http://ollama:11434
+      SIGFORGE_OLLAMA_MODEL: ${SIGFORGE_OLLAMA_MODEL:-gemma3:1b}
+      SIGFORGE_DB_PATH: /app/data/sigforge.duckdb
+    ports:
+      - "8000:8000"
+    volumes:
+      - sigforge_data:/app/data
+
+volumes:
+  ollama_models:
+  sigforge_data:
